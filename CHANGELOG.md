@@ -7,6 +7,8 @@
 ## [Unreleased]
 
 ### Changed
+- 产品中文显示名由「燧岚快速预览」改为「燧岚预览」（窗口标题、托盘提示、气泡、主界面与安装程序）
+- 开始菜单目录统一为无空格的 `SigXorQuickLook`，目录内同时创建「燧岚预览」与「SigXor QuickLook」两个快捷方式，开始菜单搜索任一名称都能找到；安装与卸载同步清理旧版「燧岚快速预览」快捷方式
 - 界面整体改用 WebView2 重做：移除 WPF / XAML / AvalonEdit / 自定义 HexEditor 控件，改为 WinForms 最小宿主窗口 + 内嵌离线 SPA（HTML / CSS / JS）
 - 主窗口（首页 / 设置 / 关于）与预览浮窗外壳（标题栏、拖动、置顶、小窗）改由网页绘制，通过 `chrome.webview` 消息协议与 .NET 后端通信
 - 全部内容视图在 SPA 内重写：文本 / 代码高亮编辑、Markdown 源码 / 渲染、本地网页源码 / iframe 渲染、十六进制虚拟滚动编辑、图片缩放、音频 / 视频播放器、PDF、SVG、字体预览、CSV / 压缩包虚拟表格、文件夹导航、Office 结构化 + 网页双引擎

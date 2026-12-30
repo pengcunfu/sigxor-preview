@@ -135,7 +135,7 @@
     }
     fillSettings(state.settings);
 
-    util.qs("version-text").textContent = `燧岚快速预览 v${init.version}`;
+    util.qs("version-text").textContent = `燧岚预览 v${init.version}`;
     util.qs("about-data-path").textContent = `数据目录：${init.dataDirectory}`;
     util.qs("btn-rollback").classList.toggle("hidden", !init.rollbackAvailable);
 
@@ -233,7 +233,7 @@
           return;
         }
         const choice = await util.showModal({
-          title: "燧岚快速预览 更新",
+          title: "燧岚预览 更新",
           message: `发现新版本 v${res.version}（当前 v${init.version}）。\n\n是否立即下载并更新？更新完成后程序会自动重启。`,
           buttons: [{ label: "是", value: "yes", primary: true }, { label: "否", value: "no" }],
         });
@@ -256,7 +256,7 @@
     btnCheck.addEventListener("click", checkForUpdates);
     btnRollback.addEventListener("click", async () => {
       const choice = await util.showModal({
-        title: "燧岚快速预览 回滚",
+        title: "燧岚预览 回滚",
         message: `确定回滚到更新前的上一版本吗？\n\n当前版本 v${init.version} 将被替换为备份版本，程序会自动重启。`,
         buttons: [{ label: "是", value: "yes", primary: true }, { label: "否", value: "no" }],
       });

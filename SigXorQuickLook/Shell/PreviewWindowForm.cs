@@ -27,7 +27,7 @@ public sealed class PreviewWindowForm : WebShellWindow
     private bool _topmostBeforeMini;
 
     public PreviewWindowForm(PreviewController controller, Action closeRequested)
-        : base("燧岚快速预览")
+        : base("燧岚预览")
     {
         _controller = controller;
         _closeRequested = closeRequested;

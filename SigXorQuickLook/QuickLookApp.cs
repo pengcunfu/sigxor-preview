@@ -83,7 +83,7 @@ public sealed class QuickLookApp : ApplicationContext
         // 后台预热 WebView2 环境，缩短主窗口 / 首次预览的等待
         _ = WebEnvironment.WarmAsync();
 
-        _tray = new TrayIconHost("燧岚快速预览", AppIcon.LoadSmall());
+        _tray = new TrayIconHost("燧岚预览", AppIcon.LoadSmall());
         _tray.MainWindowRequested += () => Post(ShowMainWindow);
         _tray.OpenFileRequested += () => Post(OpenFilePreviewDialog);
         _tray.CheckUpdateRequested += () => Post(OnCheckUpdateRequested);
@@ -141,7 +141,7 @@ public sealed class QuickLookApp : ApplicationContext
         {
             WriteUpdateReadyMarker();
             if (settings.ShowNotifications)
-                ShowBalloon("更新完成", $"燧岚快速预览 已更新到 v{StartupHooks.UpdatedTo}");
+                ShowBalloon("更新完成", $"燧岚预览 已更新到 v{StartupHooks.UpdatedTo}");
             return;
         }
 
@@ -189,7 +189,7 @@ public sealed class QuickLookApp : ApplicationContext
 
                 _pendingUpdate = info;
                 if (_settings.Current.ShowNotifications)
-                    ShowBalloon("发现新版本", $"燧岚快速预览 v{info.Version} 已发布，打开主界面「关于」页即可更新。");
+                    ShowBalloon("发现新版本", $"燧岚预览 v{info.Version} 已发布，打开主界面「关于」页即可更新。");
                 _mainWindow?.ShowPendingUpdate(info);
             }
             catch
@@ -258,7 +258,7 @@ public sealed class QuickLookApp : ApplicationContext
             {
                 _trayHintShown = true;
                 AppSettings s = _settings.Current;
-                ShowBalloon("燧岚快速预览 仍在后台运行",
+                ShowBalloon("燧岚预览 仍在后台运行",
                     $"在资源管理器里按 {ShortcutDefinition.FormatPreviewShortcut(s.Preview.OpenShortcut)} 即可快速预览，单击托盘图标可重新打开主界面。");
             }
             return;
@@ -292,7 +292,7 @@ public sealed class QuickLookApp : ApplicationContext
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"无法打开目录：{ex.Message}", "燧岚快速预览", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show($"无法打开目录：{ex.Message}", "燧岚预览", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
 
@@ -426,7 +426,7 @@ public sealed class QuickLookApp : ApplicationContext
         _preview?.Window?.SendEvent("theme.changed", new { dark });
         PreviewTextZoom.Reset();
         _hotkeys?.Reinstall();
-        _tray?.ShowBalloon("燧岚快速预览", "设置已保存并生效");
+        _tray?.ShowBalloon("燧岚预览", "设置已保存并生效");
     }
 
     // ---------- 检查更新 / 回滚 ----------

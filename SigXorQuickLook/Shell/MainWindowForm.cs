@@ -14,7 +14,7 @@ public sealed class MainWindowForm : WebShellWindow
     public bool AllowClose { get; set; }
 
     public MainWindowForm(QuickLookApp app)
-        : base("燧岚快速预览")
+        : base("燧岚预览")
     {
         _app = app;
         AutoScaleMode = AutoScaleMode.Dpi;

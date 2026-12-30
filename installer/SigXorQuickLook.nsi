@@ -33,12 +33,14 @@ ManifestDPIAware true
 !include "MUI2.nsh"
 
 !define APP_NAME "SigXorQuickLook"
-!define APP_DISPLAY_NAME "燧岚快速预览"
+!define APP_DISPLAY_NAME "燧岚预览"
+!define APP_SEARCH_ALIAS "SigXor QuickLook"
+!define APP_LEGACY_DISPLAY_NAME "燧岚快速预览"
 !define APP_EXE "SigXorQuickLook.exe"
 !define UNINST_EXE "uninstall.exe"
 !define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}"
 !define RUN_KEY "Software\Microsoft\Windows\CurrentVersion\Run"
-!define SHORTCUT_DESC "SigXorQuickLook 燧岚快速预览：在资源管理器里按空格弹出浮窗快速查看文件"
+!define SHORTCUT_DESC "SigXorQuickLook 燧岚预览：在资源管理器里按空格弹出浮窗快速查看文件"
 
 Name "${APP_DISPLAY_NAME}"
 OutFile "${OUTFILE}"
@@ -98,14 +100,22 @@ Section "主程序" SecMain
   File "/oname=NOTICE" "${SRC_NOTICE}"
   WriteUninstaller "$INSTDIR\${UNINST_EXE}"
 
+  ; 清理旧版本快捷方式（旧显示名目录、旧名称与桌面快捷方式）
   Delete "$SMPROGRAMS\${APP_NAME}\${APP_NAME}.lnk"
   Delete "$SMPROGRAMS\${APP_NAME}\卸载 ${APP_NAME}.lnk"
   RMDir "$SMPROGRAMS\${APP_NAME}"
+  Delete "$SMPROGRAMS\${APP_LEGACY_DISPLAY_NAME}\${APP_LEGACY_DISPLAY_NAME}.lnk"
+  Delete "$SMPROGRAMS\${APP_LEGACY_DISPLAY_NAME}\卸载 ${APP_LEGACY_DISPLAY_NAME}.lnk"
+  RMDir "$SMPROGRAMS\${APP_LEGACY_DISPLAY_NAME}"
   Delete "$DESKTOP\${APP_NAME}.lnk"
+  Delete "$DESKTOP\${APP_LEGACY_DISPLAY_NAME}.lnk"
 
-  CreateDirectory "$SMPROGRAMS\${APP_DISPLAY_NAME}"
-  CreateShortcut "$SMPROGRAMS\${APP_DISPLAY_NAME}\${APP_DISPLAY_NAME}.lnk" "$INSTDIR\${APP_EXE}" "" "$INSTDIR\${APP_EXE}" 0 SW_SHOWNORMAL "" "${SHORTCUT_DESC}"
-  CreateShortcut "$SMPROGRAMS\${APP_DISPLAY_NAME}\卸载 ${APP_DISPLAY_NAME}.lnk" "$INSTDIR\${UNINST_EXE}"
+  ; 开始菜单目录统一为 SigXorQuickLook（无空格）；目录内同时放「燧岚预览」与
+  ; 「SigXor QuickLook」两个快捷方式，保证开始菜单搜索任一名称都能找到。
+  CreateDirectory "$SMPROGRAMS\${APP_NAME}"
+  CreateShortcut "$SMPROGRAMS\${APP_NAME}\${APP_DISPLAY_NAME}.lnk" "$INSTDIR\${APP_EXE}" "" "$INSTDIR\${APP_EXE}" 0 SW_SHOWNORMAL "" "${SHORTCUT_DESC}"
+  CreateShortcut "$SMPROGRAMS\${APP_NAME}\${APP_SEARCH_ALIAS}.lnk" "$INSTDIR\${APP_EXE}" "" "$INSTDIR\${APP_EXE}" 0 SW_SHOWNORMAL "" "${SHORTCUT_DESC}"
+  CreateShortcut "$SMPROGRAMS\${APP_NAME}\卸载 ${APP_DISPLAY_NAME}.lnk" "$INSTDIR\${UNINST_EXE}"
 
   WriteRegStr HKCU "${UNINST_KEY}" "DisplayName" "${APP_DISPLAY_NAME}"
   WriteRegStr HKCU "${UNINST_KEY}" "DisplayVersion" "${VERSION}"
@@ -150,12 +160,16 @@ Section "Uninstall"
 
   Delete "$DESKTOP\${APP_DISPLAY_NAME}.lnk"
   Delete "$DESKTOP\${APP_NAME}.lnk"
-  Delete "$SMPROGRAMS\${APP_DISPLAY_NAME}\${APP_DISPLAY_NAME}.lnk"
-  Delete "$SMPROGRAMS\${APP_DISPLAY_NAME}\卸载 ${APP_DISPLAY_NAME}.lnk"
-  RMDir "$SMPROGRAMS\${APP_DISPLAY_NAME}"
+  Delete "$DESKTOP\${APP_LEGACY_DISPLAY_NAME}.lnk"
+  Delete "$SMPROGRAMS\${APP_NAME}\${APP_DISPLAY_NAME}.lnk"
+  Delete "$SMPROGRAMS\${APP_NAME}\${APP_SEARCH_ALIAS}.lnk"
+  Delete "$SMPROGRAMS\${APP_NAME}\卸载 ${APP_DISPLAY_NAME}.lnk"
   Delete "$SMPROGRAMS\${APP_NAME}\${APP_NAME}.lnk"
   Delete "$SMPROGRAMS\${APP_NAME}\卸载 ${APP_NAME}.lnk"
   RMDir "$SMPROGRAMS\${APP_NAME}"
+  Delete "$SMPROGRAMS\${APP_LEGACY_DISPLAY_NAME}\${APP_LEGACY_DISPLAY_NAME}.lnk"
+  Delete "$SMPROGRAMS\${APP_LEGACY_DISPLAY_NAME}\卸载 ${APP_LEGACY_DISPLAY_NAME}.lnk"
+  RMDir "$SMPROGRAMS\${APP_LEGACY_DISPLAY_NAME}"
 
   DeleteRegValue HKCU "${RUN_KEY}" "${APP_NAME}"
   DeleteRegKey HKCU "${UNINST_KEY}"

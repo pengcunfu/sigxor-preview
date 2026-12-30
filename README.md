@@ -1,6 +1,6 @@
 # SigXorQuickLook
 
-Windows 上的文件快速预览工具：在资源管理器或桌面选中文件后按空格，弹出 Quick Look 式浮窗快速查看内容。纯 .NET（`net10.0-windows`）+ WebView2 实现：界面全部是 WebView2 内的离线 HTML / CSS / JS 单页应用，C# 负责文件解析、全局热键、托盘、更新等后端服务与最小 WinForms 窗口宿主。面向用户的显示名为「燧岚快速预览」。
+Windows 上的文件快速预览工具：在资源管理器或桌面选中文件后按空格，弹出 Quick Look 式浮窗快速查看内容。纯 .NET（`net10.0-windows`）+ WebView2 实现：界面全部是 WebView2 内的离线 HTML / CSS / JS 单页应用，C# 负责文件解析、全局热键、托盘、更新等后端服务与最小 WinForms 窗口宿主。面向用户的显示名为「燧岚预览」。
 
 ## 特性
 
