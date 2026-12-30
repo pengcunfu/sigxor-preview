@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="SigxorPreview/SigxorPreview.csproj" />
+  <Project Path="SigxorPreview.Tests/SigxorPreview.Tests.csproj" />
+</Solution>

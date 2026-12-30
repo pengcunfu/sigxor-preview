@@ -10,8 +10,12 @@
 - 视频预览无法显示画面（仅有声音）：WebView2 不能直接解码 HEVC 编码的 MOV 以及 MKV / AVI / WMV 等容器时，自动调用内置 ffmpeg 转码为 H.264 + AAC 的 MP4 后播放，结果缓存到 `PreviewCache\Video` 并在界面显示转码进度
 
 ### Changed
+- 产品标识按 `BRAND-01`、`BRAND-07` 由 `SigxorQuickLook` 改为 `SigxorPreview`（工程、解决方案、命名空间、程序集、exe、单实例互斥体 / 事件 / 管道名、安装目录、注册表卸载项与自启值、更新器临时目录与产物名、UserAgent 同步）；数据目录改为 `文档\FNSoftware\SigxorPreview\`，首次启动只读导入旧目录 `文档\FNSoftware\SigxorQuickLook\`，并保留更早的 `文档\FNSoftware\SigXorQuickLook\` 与 `文档\FNSoftware\SigXor\` 回退导入；环境变量前缀改为 `SIGXORPREVIEW_*`；自检探针参数改为 `--preview-check`
+- 安装与卸载按 `BRAND-08` 清理旧标识 `SigxorQuickLook` 遗留的进程、开始菜单目录与快捷方式、桌面快捷方式、自启值、卸载项与安装目录 `%LOCALAPPDATA%\Programs\SigxorQuickLook`，并保留更早 `SigXorQuickLook` 的清理；开始菜单仍只在 `SigxorPreview` 目录内创建「燧岚预览」一个启动快捷方式
+- 产品标识按 `BRAND-01`、`BRAND-07` 由 `SigXorQuickLook` 改为 `SigxorQuickLook`（工程、解决方案、命名空间、程序集、exe、安装目录、注册表卸载项与自启值、单实例名同步）；数据目录改为 `文档\FNSoftware\SigxorQuickLook\`，首次启动只读导入旧目录 `文档\FNSoftware\SigXorQuickLook\` 与 `文档\FNSoftware\SigXor\` 的设置；安装与卸载按 `BRAND-08` 清理旧标识的开始菜单目录、快捷方式、安装目录、自启值与卸载项
 - 产品中文显示名由「燧岚快速预览」改为「燧岚预览」（窗口标题、托盘提示、气泡、主界面与安装程序）
-- 开始菜单目录统一为无空格的 `SigXorQuickLook`，目录内同时创建「燧岚预览」与「SigXor QuickLook」两个快捷方式，开始菜单搜索任一名称都能找到；安装与卸载同步清理旧版「燧岚快速预览」快捷方式
+- 开始菜单目录统一为无空格的 `SigxorQuickLook`，目录内只创建「燧岚预览」一个启动快捷方式（开始菜单搜索按可执行文件去重，不再创建英文搜索别名「Sigxor Quick Look」快捷方式）；安装与卸载同步清理旧版「燧岚快速预览」与英文搜索别名快捷方式
+- 安装程序不再在开始菜单创建卸载快捷方式，卸载改走 Windows「设置 > 应用」；桌面快捷方式改为可选组件且默认不勾选；升级与卸载时清理旧版卸载快捷方式与历史桌面快捷方式
 - 界面整体改用 WebView2 重做：移除 WPF / XAML / AvalonEdit / 自定义 HexEditor 控件，改为 WinForms 最小宿主窗口 + 内嵌离线 SPA（HTML / CSS / JS）
 - 主窗口（首页 / 设置 / 关于）与预览浮窗外壳（标题栏、拖动、置顶、小窗）改由网页绘制，通过 `chrome.webview` 消息协议与 .NET 后端通信
 - 全部内容视图在 SPA 内重写：文本 / 代码高亮编辑、Markdown 源码 / 渲染、本地网页源码 / iframe 渲染、十六进制虚拟滚动编辑、图片缩放、音频 / 视频播放器、PDF、SVG、字体预览、CSV / 压缩包虚拟表格、文件夹导航、Office 结构化 + 网页双引擎

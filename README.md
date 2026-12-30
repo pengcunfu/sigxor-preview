@@ -1,4 +1,4 @@
-# SigXorQuickLook
+# SigxorPreview
 
 Windows 上的文件快速预览工具：在资源管理器或桌面选中文件后按空格，弹出 Quick Look 式浮窗快速查看内容。纯 .NET（`net10.0-windows`）+ WebView2 实现：界面全部是 WebView2 内的离线 HTML / CSS / JS 单页应用，C# 负责文件解析、全局热键、托盘、更新等后端服务与最小 WinForms 窗口宿主。面向用户的显示名为「燧岚预览」。
 
@@ -16,15 +16,15 @@ Windows 上的文件快速预览工具：在资源管理器或桌面选中文件
 
 | 目录 | 说明 |
 |------|------|
-| `SigXorQuickLook/` | .NET 宿主：`Core/` 纯逻辑、`Backend/` 预览内容与交互后端、`Shell/` WinForms 宿主窗口与 WebView2 桥接、`Services/`、`Infrastructure/`、`webassets/` 离线 SPA 与渲染库 |
-| `SigXorQuickLook.Tests/` | xunit 单元测试（更新清单、设置规整与导入、预览历史、文件类型识别、十六进制、CSV、编码检测） |
+| `SigxorPreview/` | .NET 宿主：`Core/` 纯逻辑、`Backend/` 预览内容与交互后端、`Shell/` WinForms 宿主窗口与 WebView2 桥接、`Services/`、`Infrastructure/`、`webassets/` 离线 SPA 与渲染库 |
+| `SigxorPreview.Tests/` | xunit 单元测试（更新清单、设置规整与导入、预览历史、文件类型识别、十六进制、CSV、编码检测） |
 | `scripts/` | 版本校验、递增、发布、NSIS 安装包、停止进程与图标生成脚本 |
 | `installer/` | NSIS 安装脚本（按用户安装，兼容内置自更新器） |
 | `design/` | 应用图标源文件 |
 
-数据目录：`文档\FNSoftware\SigXorQuickLook\`（`settings.json`、`Backups\`、`WebView2\`、`WebAssets\`、`Logs\`、`PreviewCache\`、`crash.log`）。
+数据目录：`文档\FNSoftware\SigxorPreview\`（`settings.json`、`Backups\`、`WebView2\`、`WebAssets\`、`Logs\`、`PreviewCache\`、`crash.log`）。
 
-首次启动会尝试从 `文档\FNSoftware\SigXor\settings.json` 导入字体、十六进制与预览按键设置；导入后不再读取旧配置。
+首次启动会尝试从改名前的 `文档\FNSoftware\SigxorQuickLook\settings.json`、更早的 `文档\FNSoftware\SigXorQuickLook\settings.json` 或旧 `文档\FNSoftware\SigXor\settings.json` 只读导入字体、十六进制与预览按键设置；导入后不再读取旧配置，旧目录保持不动。
 
 ## 常用命令
 
@@ -43,7 +43,7 @@ make clean        # 清理构建产物
 ## 自检
 
 ```powershell
-SigXorQuickLook.exe --quicklook-check %TEMP%\quicklook.txt
+SigxorPreview.exe --preview-check %TEMP%\preview-check.txt
 ```
 
 一次跑完窗口与 SPA 加载、预览内容渲染（含文本保存、Markdown 渲染、十六进制、Office 双引擎、文件夹导航）与深浅主题切换三组探针。

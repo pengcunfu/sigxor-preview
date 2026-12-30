@@ -8,4 +8,4 @@ This product bundles FFmpeg 8.0.1 (https://ffmpeg.org/, licensed under the
 GNU Lesser General Public License v2.1 or later) as an embedded helper tool
 for video transcoding. FFmpeg source code is available at
 https://ffmpeg.org/releases/ffmpeg-8.0.1.tar.xz; build configuration is documented
-in SigXorQuickLook/tools/README.md.
+in SigxorPreview/tools/README.md.

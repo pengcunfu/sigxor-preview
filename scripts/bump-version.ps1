@@ -1,4 +1,4 @@
-﻿# 递增 SigXorQuickLook 版本号，并同步 VERSION / SigXorQuickLook/SigXorQuickLook.csproj / CHANGELOG.md。
+﻿# 递增 SigxorPreview 版本号，并同步 VERSION / SigxorPreview/SigxorPreview.csproj / CHANGELOG.md。
 # 用法:
 #   .\scripts\bump-version.ps1                  # 递增补丁版本 (0.1.0 -> 0.1.1)
 #   .\scripts\bump-version.ps1 -Part minor      # 递增次版本
@@ -19,7 +19,7 @@ $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 
 $versionPath = Join-Path $root 'VERSION'
-$csprojPath = Join-Path $root 'SigXorQuickLook\SigXorQuickLook.csproj'
+$csprojPath = Join-Path $root 'SigxorPreview\SigxorPreview.csproj'
 $changelogPath = Join-Path $root 'CHANGELOG.md'
 
 $current = ([System.IO.File]::ReadAllText($versionPath, [System.Text.Encoding]::UTF8)).Trim()

@@ -13,7 +13,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
-$project = Join-Path $root 'SigXorQuickLook\SigXorQuickLook.csproj'
+$project = Join-Path $root 'SigxorPreview\SigxorPreview.csproj'
 $versionPath = Join-Path $root 'VERSION'
 
 if (-not (Test-Path $project)) {

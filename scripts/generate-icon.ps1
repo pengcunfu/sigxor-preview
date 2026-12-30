@@ -1,4 +1,4 @@
-# 生成 SigXorQuickLook 应用图标：渲染多尺寸 PNG、ICO 与 256px 预览图。
+# 生成 SigxorPreview 应用图标：渲染多尺寸 PNG、ICO 与 256px 预览图。
 # 用法: powershell -ExecutionPolicy Bypass -File scripts/generate-icon.ps1
 Add-Type -AssemblyName PresentationCore
 Add-Type -AssemblyName WindowsBase
@@ -6,7 +6,7 @@ Add-Type -AssemblyName WindowsBase
 $root = Split-Path -Parent $PSScriptRoot
 $designDir = Join-Path $root 'design\quicklook-icon'
 $pngDir = Join-Path $designDir 'png'
-$resDir = Join-Path $root 'SigXorQuickLook\Resources'
+$resDir = Join-Path $root 'SigxorPreview\Resources'
 New-Item -ItemType Directory -Force -Path $pngDir, $resDir | Out-Null
 
 function New-Brush([string]$hex) {

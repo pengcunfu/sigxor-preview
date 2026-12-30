@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>燧岚预览</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<!-- ==================== 主窗口（mode=main） ==================== -->
+<div id="root-main" class="app-main hidden">
+  <div class="tabbar" role="tablist">
+    <button class="tab-btn active" data-tab="home" role="tab">首页</button>
+    <button class="tab-btn" data-tab="settings" role="tab">设置</button>
+    <button class="tab-btn" data-tab="about" role="tab">关于</button>
+  </div>
+
+  <div class="tab-panels">
+    <!-- 首页 -->
+    <section id="tab-home" class="tab-panel">
+      <div class="card">
+        <div class="card-title">快速预览</div>
+        <p class="hint">
+          在资源管理器或桌面选中文件后按预览键，即可弹出 Quick Look 式浮窗快速查看内容；支持文本 / 代码、图片、SVG、压缩包、CSV、字体、Office、Markdown、网页、音频、视频、PDF、十六进制与文件夹。
+        </p>
+        <p class="hint" id="shortcut-hint"></p>
+        <div class="row gap-8">
+          <button class="btn primary" id="btn-open-file">打开文件预览…</button>
+          <button class="btn" id="btn-exit">退出程序</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">使用提示</div>
+        <p class="hint">• 预览窗打开后：← / → 或标题栏箭头切换浏览历史，Esc 关闭，可切换置顶或「小窗」固定到屏幕右上角。</p>
+        <p class="hint">• 文本 / 代码 / 十六进制支持编辑与保存，保存前会自动备份到数据目录的 Backups。</p>
+        <p class="hint">• 文本预览支持 Ctrl + 鼠标滚轮缩放字号；Markdown 默认以渲染视图打开并显示大纲，可切换源码视图；Ctrl + F 可在当前预览内容中查找。</p>
+        <p class="hint">• 也可以把文件拖到本程序图标上，或通过命令行传入文件路径直接打开预览。</p>
+      </div>
+    </section>
+
+    <!-- 设置 -->
+    <section id="tab-settings" class="tab-panel hidden">
+      <div class="card">
+        <div class="card-title">预览按键</div>
+        <div class="form-row">
+          <label class="field-label" for="open-shortcut">打开预览键</label>
+          <select id="open-shortcut" class="input w-130"></select>
+          <label class="field-label ml-16" for="close-shortcut">关闭预览键</label>
+          <select id="close-shortcut" class="input w-130"></select>
+        </div>
+        <p class="hint">两者都是单键（不带修饰键）；带 Alt / Ctrl / Win 的组合键会放行给系统与其它程序。</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">文本与十六进制</div>
+        <div class="form-row">
+          <label class="field-label" for="font-family">字体</label>
+          <input id="font-family" class="input w-130" type="text">
+          <label class="field-label ml-16" for="text-font-size">文本字号</label>
+          <input id="text-font-size" class="input w-56" type="text">
+          <label class="field-label ml-16" for="hex-font-size">十六进制字号</label>
+          <input id="hex-font-size" class="input w-56" type="text">
+        </div>
+        <div class="form-row">
+          <label class="field-label" for="bytes-per-row">每行字节数</label>
+          <input id="bytes-per-row" class="input w-56" type="text">
+          <span class="hint inline ml-12">8–32，默认 16</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">行为</div>
+        <div class="checks">
+          <label class="check"><input type="checkbox" id="chk-backup">保存前自动备份原文件</label>
+          <label class="check"><input type="checkbox" id="chk-wrap">文本预览默认自动换行</label>
+          <label class="check"><input type="checkbox" id="chk-autostart">开机自动启动燧岚预览</label>
+          <label class="check"><input type="checkbox" id="chk-notify">显示操作通知</label>
+          <label class="check"><input type="checkbox" id="chk-tray">关闭主窗口时最小化到托盘</label>
+          <label class="check"><input type="checkbox" id="chk-updates">启动时自动检查更新</label>
+          <label class="check"><input type="checkbox" id="chk-dark">深色主题</label>
+        </div>
+        <div class="row gap-8 mt-8">
+          <button class="btn primary" id="btn-save">保存设置</button>
+          <span class="hint inline" id="save-result"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 关于 -->
+    <section id="tab-about" class="tab-panel hidden">
+      <div class="card about-head">
+        <img src="icon.ico" alt="" class="about-logo">
+        <div>
+          <div class="about-title">燧岚预览</div>
+          <div class="hint" id="version-text"></div>
+          <p class="hint">Windows 上的文件快速预览工具：在资源管理器里按空格弹出浮窗，快速查看文本、图片、Office、PDF、音视频与文件夹。</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">软件更新</div>
+        <p class="hint" id="update-status">从 GitHub Releases 检查更新，下载并校验 SHA256 后自动重启完成升级。</p>
+        <div id="update-progress-wrap" class="hidden mt-8">
+          <progress id="update-progress" max="100" value="0"></progress>
+        </div>
+        <div class="row gap-8 mt-8">
+          <button class="btn primary" id="btn-check-update">检查更新</button>
+          <button class="btn hidden" id="btn-rollback">回滚到上一版本</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">数据与日志</div>
+        <p class="hint" id="about-data-path"></p>
+        <div class="row gap-8 mt-8">
+          <button class="btn" id="btn-open-log">打开日志目录</button>
+          <button class="btn" id="btn-open-data">打开数据目录</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ==================== 预览浮窗（mode=preview） ==================== -->
+<div id="root-preview" class="pv-root hidden">
+  <div class="pv-titlebar" id="pv-titlebar">
+    <div class="pv-titlewrap">
+      <div class="pv-title" id="pv-title"></div>
+      <div class="pv-subtitle" id="pv-subtitle"></div>
+    </div>
+    <div class="pv-actions">
+      <button class="icon-btn" id="pv-prev" title="上一个预览（←）">‹</button>
+      <button class="icon-btn" id="pv-next" title="下一个预览（→）">›</button>
+      <span class="pv-muted" id="pv-pos"></span>
+      <span class="pv-muted" id="pv-hint">Esc 关闭 · ←/→ 切换</span>
+      <button class="text-btn" id="pv-mini" title="小窗模式：固定到右上角并缩小窗口">小窗</button>
+      <button class="icon-btn" id="pv-pin" title="切换置顶">📌</button>
+      <button class="icon-btn" id="pv-close" title="关闭预览">✕</button>
+    </div>
+  </div>
+  <div class="pv-content" id="pv-content"></div>
+</div>
+
+<div id="modal-root"></div>
+
+<script src="util.js"></script>
+<script src="find.js"></script>
+<script src="highlight.js"></script>
+<script src="view-text.js"></script>
+<script src="view-hex.js"></script>
+<script src="view-media.js"></script>
+<script src="view-data.js"></script>
+<script src="view-office.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
