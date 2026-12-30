@@ -157,6 +157,9 @@ public sealed class PreviewWindowForm : WebShellWindow
             case "office.loadStructured":
                 return await _controller.LoadStructuredOfficeAsync();
 
+            case "video.transcode":
+                return await _controller.HandleVideoAsync(method, p);
+
             case "hex.read":
             case "hex.write":
             case "hex.delete":

@@ -18,6 +18,7 @@ public static class AppPaths
     public static string PreviewCacheDirectory => Path.Combine(DataDirectory, "PreviewCache");
     public static string WebView2Directory => Path.Combine(DataDirectory, "WebView2");
     public static string WebAssetsDirectory => Path.Combine(DataDirectory, "WebAssets");
+    public static string ToolsDirectory => Path.Combine(DataDirectory, "Tools");
     public static string CrashLogPath => Path.Combine(DataDirectory, "crash.log");
 
     /// <summary>DevEnv / SigXor 的预览设置与缓存目录（首次启动只读导入设置）。</summary>
@@ -38,6 +39,7 @@ public static class AppPaths
             Directory.CreateDirectory(PreviewCacheDirectory);
             Directory.CreateDirectory(WebView2Directory);
             Directory.CreateDirectory(WebAssetsDirectory);
+            Directory.CreateDirectory(ToolsDirectory);
             _ensured = true;
         }
     }

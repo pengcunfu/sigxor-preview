@@ -257,10 +257,24 @@
   };
 
   /* ---------------- 视频 ---------------- */
+  // 后端转码进度：按请求 id 分发（bridge.on 不支持取消订阅，统一挂一次监听）
+  const transcodeCallbacks = new Map();
+  let transcodeHookInstalled = false;
+  function ensureTranscodeHook() {
+    if (transcodeHookInstalled) return;
+    transcodeHookInstalled = true;
+    QL.bridge.on("video.transcodeProgress", p => {
+      if (!p) return;
+      const handler = transcodeCallbacks.get(p.requestId);
+      if (handler) handler(p.percent);
+    });
+  }
+
   QL.views.video = {
     mount(container, data, ctx) {
       const video = el("video", { preload: "metadata", playsinline: true });
-      const viewport = el("div", { class: "video-viewport" }, video);
+      const statusEl = el("div", { class: "video-overlay hidden" });
+      const viewport = el("div", { class: "video-viewport" }, video, statusEl);
 
       const nameEl = el("div", { class: "media-name", text: data.name || "视频文件" });
       const metaEl = el("div", { class: "media-meta", text: "正在读取…" });
@@ -288,6 +302,69 @@
 
       const fileSize = data.sizeText || "";
       let seeking = false;
+      // WebView2/Chromium 不能直接解码的内容（HEVC MOV、MKV、AVI、WMV 等）交给后端 ffmpeg 转码
+      const requestId = "video-" + ctx.token + "-" + Date.now();
+      let transcoding = false;
+      let transcoded = false;
+      let transcodeFailed = false;
+      let disposed = false;
+
+      function showOverlay(text) {
+        statusEl.textContent = text;
+        statusEl.classList.remove("hidden");
+      }
+      function hideOverlay() { statusEl.classList.add("hidden"); }
+
+      ensureTranscodeHook();
+      transcodeCallbacks.set(requestId, percent => {
+        if (disposed || !transcoding) return;
+        const pct = Math.max(0, Math.min(100, Math.round(Number(percent) || 0)));
+        showOverlay("正在转码视频以便预览… " + pct + "%");
+      });
+
+      function startTranscode() {
+        if (transcoding || transcoded || transcodeFailed || disposed) return;
+        transcoding = true;
+        showOverlay("正在转码视频以便预览…");
+        const duration = isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
+        QL.bridge.call("video.transcode", { requestId, duration })
+          .then(res => {
+            if (disposed) return;
+            transcoding = false;
+            if (!res || !res.ok) {
+              if (res && res.cancelled) return;
+              transcodeFailed = true;
+              hideOverlay();
+              reportError((res && res.error ? res.error : "视频转码失败。")
+                + " 可尝试安装系统「HEVC 视频扩展」，或用外部播放器打开。");
+              return;
+            }
+            transcoded = true;
+            hideOverlay();
+            const wasPlaying = !video.paused;
+            const resumeTime = video.currentTime || 0;
+            video.src = res.src;
+            video.load();
+            let restored = false;
+            const restore = () => {
+              if (restored || disposed) return;
+              restored = true;
+              try {
+                if (resumeTime > 0 && isFinite(video.duration) && resumeTime < video.duration)
+                  video.currentTime = resumeTime;
+              } catch (_) { /* ignore */ }
+              if (wasPlaying) video.play().catch(() => {});
+            };
+            video.addEventListener("loadedmetadata", restore, { once: true });
+          })
+          .catch(err => {
+            if (disposed) return;
+            transcoding = false;
+            transcodeFailed = true;
+            hideOverlay();
+            reportError("视频转码失败：" + (err && err.message || err));
+          });
+      }
 
       function updatePlayButton() {
         btnPlay.textContent = video.paused ? "▶" : "❚❚";
@@ -302,6 +379,7 @@
         metaEl.textContent = bits.length ? bits.join(" · ") : fileSize;
       }
       function reportError(message) {
+        hideOverlay();
         errorEl.classList.remove("hidden");
         errorEl.textContent = message;
         metaEl.textContent = fileSize ? "大小 " + fileSize : "";
@@ -313,6 +391,12 @@
         loadedmetadata() {
           seek.disabled = false;
           dur.textContent = QL.util.formatTime(video.duration);
+          // 时长可读、音频能放但拿不到画面尺寸：编码不受支持（如 HEVC MOV），转码后再播
+          if (!transcoded && !transcoding && !transcodeFailed
+            && video.videoWidth === 0 && video.videoHeight === 0
+            && isFinite(video.duration) && video.duration > 0) {
+            startTranscode();
+          }
           updateMeta();
         },
         timeupdate() {
@@ -324,10 +408,19 @@
         pause: updatePlayButton,
         ended() { if (!video.loop) seek.value = "0"; },
         error() {
+          // 转码失败已有更具体的提示，不再用原始媒体错误覆盖
+          if (transcodeFailed) return;
+          // 正在转码时忽略原始文件的临时错误，以转码结果为准
+          if (transcoding) return;
+          // 容器或编码不受支持（MKV、AVI、WMV、部分 MOV 等）时浏览器直接报错，同样先尝试转码
+          if (!transcoded) {
+            startTranscode();
+            return;
+          }
           const code = video.error ? video.error.code : 0;
           if (code === 2) reportError("视频数据读取失败（网络/拦截错误）。");
           else if (code === 3) reportError("视频解码失败，文件可能已损坏。");
-          else if (code === 4) reportError("无法播放此视频（编码不受支持）。WebView2/Chromium 通常支持 MP4(H.264+AAC)、WebM；MKV/AVI/WMV 可能无法播放。");
+          else if (code === 4) reportError("无法播放此视频（编码不受支持）。");
           else reportError("视频播放失败（错误码 " + code + "）。");
         },
       };
@@ -363,6 +456,8 @@
 
       return {
         dispose() {
+          disposed = true;
+          transcodeCallbacks.delete(requestId);
           document.removeEventListener("keydown", onKeyDown);
           try { video.pause(); video.src = ""; } catch (_) { /* ignore */ }
         },

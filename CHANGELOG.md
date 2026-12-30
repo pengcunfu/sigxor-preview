@@ -6,6 +6,9 @@
 
 ## [Unreleased]
 
+### Fixed
+- 视频预览无法显示画面（仅有声音）：WebView2 不能直接解码 HEVC 编码的 MOV 以及 MKV / AVI / WMV 等容器时，自动调用内置 ffmpeg 转码为 H.264 + AAC 的 MP4 后播放，结果缓存到 `PreviewCache\Video` 并在界面显示转码进度
+
 ### Changed
 - 产品中文显示名由「燧岚快速预览」改为「燧岚预览」（窗口标题、托盘提示、气泡、主界面与安装程序）
 - 开始菜单目录统一为无空格的 `SigXorQuickLook`，目录内同时创建「燧岚预览」与「SigXor QuickLook」两个快捷方式，开始菜单搜索任一名称都能找到；安装与卸载同步清理旧版「燧岚快速预览」快捷方式

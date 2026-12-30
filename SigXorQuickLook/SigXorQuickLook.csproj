@@ -48,6 +48,11 @@
          因为 WebView2 的虚拟主机映射只接受真实目录。 -->
     <EmbeddedResource Include="webassets\**\*"
                       LogicalName="webassets/%(RecursiveDir)%(Filename)%(Extension)" />
+    <!-- 视频转码兜底工具（精简构建的内置 ffmpeg，LGPLv2.1+）：嵌入 exe，
+         首次需要转码时解压到数据目录 Tools\，用于把 WebView2 不能解码的 HEVC MOV / MKV / AVI 等转成 H.264 MP4。 -->
+    <EmbeddedResource Include="tools\ffmpeg.exe"
+                      LogicalName="tools/ffmpeg.exe"
+                      Condition="Exists('tools\ffmpeg.exe')" />
     <!-- Apache-2.0 §4(d)：NOTICE 随包放在 exe 旁。 -->
     <Content Include="..\NOTICE" Link="NOTICE" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
   </ItemGroup>

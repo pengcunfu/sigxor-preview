@@ -54,6 +54,7 @@ public sealed class PreviewController : IDisposable
     private HexDocument? _hexDoc;
     private FolderSession? _folder;
     private CancellationTokenSource? _officeCts;
+    private CancellationTokenSource? _videoCts;
     private string? _slideCacheDir;
     private bool _disposed;
 
@@ -754,6 +755,65 @@ public sealed class PreviewController : IDisposable
         return Task.CompletedTask;
     }
 
+    // ---------- 网页交互：视频转码兜底 ----------
+
+    /// <summary>
+    /// WebView2 无法直接解码当前视频（HEVC MOV、MKV、AVI、WMV 等）时，网页调用 video.transcode，
+    /// 由内置 ffmpeg 转成 H.264 + AAC 的 MP4 后返回可播放的资源地址；转码进度经事件推送给网页。
+    /// </summary>
+    public async Task<object?> HandleVideoAsync(string method, JsonElement p)
+    {
+        if (method != "video.transcode") return null;
+
+        FileEntry? file = _currentFile;
+        PreviewResourceSet? set = _currentSet;
+        if (file is null || set is null || file.IsDirectory)
+            return new { ok = false, error = "当前没有可转码的视频。" };
+
+        int generation = _generation;
+        string? requestId = Json.GetString(p, "requestId");
+        double duration = Json.GetDouble(p, "duration", 0);
+
+        _videoCts?.Cancel();
+        var cts = new CancellationTokenSource();
+        _videoCts = cts;
+
+        try
+        {
+            VideoTranscoder.Result result = await VideoTranscoder.TranscodeAsync(
+                file.FullPath,
+                duration > 0 ? duration : null,
+                percent =>
+                {
+                    if (generation == _generation)
+                        _window?.SendEvent("video.transcodeProgress", new { requestId, percent });
+                },
+                cts.Token);
+
+            if (generation != _generation || !ReferenceEquals(_currentSet, set))
+                return new { ok = false, cancelled = true };
+
+            if (!result.Ok || result.OutputPath is null)
+                return new { ok = false, error = result.Error ?? "视频转码失败。" };
+
+            string src = set.AddFileBlob(result.OutputPath, "video/mp4");
+            return new { ok = true, src };
+        }
+        catch (OperationCanceledException)
+        {
+            return new { ok = false, cancelled = true };
+        }
+        catch (Exception ex)
+        {
+            return new { ok = false, error = "视频转码失败：" + ex.Message };
+        }
+        finally
+        {
+            if (ReferenceEquals(_videoCts, cts)) _videoCts = null;
+            cts.Dispose();
+        }
+    }
+
     // ---------- 网页交互：Office 结构化解析 ----------
 
     public async Task<object?> LoadStructuredOfficeAsync()
@@ -974,6 +1034,8 @@ public sealed class PreviewController : IDisposable
         try { _officeCts?.Cancel(); } catch { /* ignore */ }
         _officeCts?.Dispose();
         _officeCts = null;
+        _videoCts?.Cancel();
+        _videoCts = null;
         ClearSlideCache();
         SetContentDirectory(null);
         _content = null;
